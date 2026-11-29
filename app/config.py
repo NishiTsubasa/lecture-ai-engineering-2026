@@ -6,13 +6,24 @@ APIキーやモデル名はコードに書かず、環境変数から読み込�
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def load_env_file(path: Path = ROOT / ".env") -> None:
+    """リポジトリ直下の .env を読み込む。シェルで設定済みの値は上書きしない。"""
+    load_dotenv(path, override=False)
+
+
+load_env_file()
+
 # 既定モデル。環境変数 AIE_MODEL を設定すると切り替えられる。
 #   例: export AIE_MODEL=gemini-3.5-flash
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 MODEL = os.getenv("AIE_MODEL", DEFAULT_MODEL)
 
 # 第5回: 1ページを1チャンクとして検索する。索引はscripts/build_rag_index.pyで作成する。
-ROOT = Path(__file__).resolve().parent.parent
 RAG_SOURCE = ROOT / "data/rag_data/lectures.json"
 RAG_TREE = ROOT / "data/rag_data/tree.json"
 RAG_GRAPH = ROOT / "data/rag_data/graph.json"
@@ -45,9 +56,8 @@ def get_api_key() -> str:
     if not key:
         raise SystemExit(
             "環境変数 GEMINI_API_KEY が見つかりません。\n"
-            "1. GitHub の Settings → Codespaces → Secrets に GEMINI_API_KEY を登録し、\n"
-            "   使う repository に自分の fork を選んでください。\n"
-            "2. Codespaces を起動したあとに登録した場合は、Codespaces を再起動してください。\n"
-            "   （左下の「Codespaces」→「Stop Current Codespace」→ 再度開く）"
+            "ローカルではリポジトリ直下の .env に GEMINI_API_KEY を設定してください。\n"
+            "Codespaces では GitHub の Settings → Codespaces → Secrets に登録し、\n"
+            "使う repository に自分の fork を選んでから Codespace を再起動してください。"
         )
     return key
